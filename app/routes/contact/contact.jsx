@@ -24,8 +24,7 @@ import {
   validateEmail,
 } from '~/utils/security';
 import { verifyTurnstile } from '~/utils/turnstile';
-import { Form, useActionData, useLoaderData, useNavigation } from '@remix-run/react';
-import { json } from '@remix-run/cloudflare';
+import { Form, useActionData, useLoaderData, useNavigation } from 'react-router';
 import styles from './contact.module.css';
 
 export const meta = () => {
@@ -95,7 +94,7 @@ export async function loader({ context }) {
     env.VITE_TURNSTILE_SITE_KEY ||
     '';
 
-  return json({
+  return Response.json({
     turnstileSiteKey: siteKey,
   });
 }
@@ -127,7 +126,7 @@ export async function action({ context, request }) {
           ts: new Date().toISOString(),
         })
       );
-      return json(
+      return Response.json(
         { errors: { form: 'Forbidden origin.' } },
         { status: 403, headers: actionHeaders }
       );
@@ -135,7 +134,7 @@ export async function action({ context, request }) {
 
     const contentLength = Number(request.headers.get('content-length') || '0');
     if (contentLength > MAX_CONTENT_LENGTH) {
-      return json(
+      return Response.json(
         { errors: { form: 'Request body too large.' } },
         { status: 413, headers: actionHeaders }
       );
@@ -155,7 +154,7 @@ export async function action({ context, request }) {
           ts: new Date().toISOString(),
         })
       );
-      return json(
+      return Response.json(
         { errors: { form: 'Too many requests. Please try again later.' } },
         {
           status: 429,
@@ -179,7 +178,7 @@ export async function action({ context, request }) {
           ts: new Date().toISOString(),
         })
       );
-      return json(
+      return Response.json(
         { errors: { form: 'Server configuration error. Please try again later.' } },
         { status: 500, headers: actionHeaders }
       );
@@ -198,7 +197,7 @@ export async function action({ context, request }) {
         })
       );
       // Fake success so bots don't iterate.
-      return json({ success: true, requestId }, { headers: actionHeaders });
+      return Response.json({ success: true, requestId }, { headers: actionHeaders });
     }
 
     const name = sanitizeField(String(formData.get('name') || ''));
@@ -237,7 +236,7 @@ export async function action({ context, request }) {
     }
 
     if (Object.keys(errors).length > 0) {
-      return json({ errors }, { status: 400, headers: actionHeaders });
+      return Response.json({ errors }, { status: 400, headers: actionHeaders });
     }
 
     const turnstile = await verifyTurnstile({
@@ -257,7 +256,7 @@ export async function action({ context, request }) {
           ts: new Date().toISOString(),
         })
       );
-      return json(
+      return Response.json(
         { errors: { form: 'Security check failed. Please try again.' } },
         { status: 403, headers: actionHeaders }
       );
@@ -318,7 +317,7 @@ export async function action({ context, request }) {
           ts: new Date().toISOString(),
         })
       );
-      return json(
+      return Response.json(
         { errors: { form: 'Email delivery failed. Please try again later.' } },
         { status: 502, headers: actionHeaders }
       );
@@ -336,7 +335,7 @@ export async function action({ context, request }) {
       })
     );
 
-    return json({ success: true, requestId }, { headers: actionHeaders });
+    return Response.json({ success: true, requestId }, { headers: actionHeaders });
   } catch (error) {
     console.error(
       JSON.stringify({
@@ -347,7 +346,7 @@ export async function action({ context, request }) {
         ts: new Date().toISOString(),
       })
     );
-    return json(
+    return Response.json(
       { errors: { form: 'Internal server error. Please try again later.' }, requestId },
       { status: 500, headers: actionHeaders }
     );
@@ -379,7 +378,7 @@ export const Contact = () => {
       <Transition unmount in={!actionData?.success} timeout={1600}>
         {({ status, nodeRef }) => (
           <Form
-            unstable_viewTransition
+            viewTransition
             className={styles.form}
             method="post"
             ref={nodeRef}

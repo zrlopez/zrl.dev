@@ -1,5 +1,4 @@
-import { vitePlugin as remix } from '@remix-run/dev';
-import { vercelPreset } from '@vercel/remix/vite';
+import { reactRouter } from '@react-router/dev/vite';
 import { defineConfig } from 'vite';
 import jsconfigPaths from 'vite-jsconfig-paths';
 import mdx from '@mdx-js/rollup';
@@ -31,16 +30,7 @@ export default defineConfig({
       remarkPlugins: [remarkFrontmatter, remarkMdxFrontmatter],
       providerImportSource: '@mdx-js/react',
     }),
-    remix({
-      // Vercel: nodejs bundles under build/server/nodejs-*
-      // CF Pages: ESM server at build/server (functions/[[path]].js)
-      ...(isCloudflarePages ? {} : { presets: [vercelPreset()] }),
-      routes(defineRoutes) {
-        return defineRoutes(route => {
-          route('/', 'routes/home/route.js', { index: true });
-        });
-      },
-    }),
+    reactRouter(),
     jsconfigPaths(),
   ],
 });
