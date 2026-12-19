@@ -430,7 +430,7 @@ describe('image helpers', () => {
 
 // ── session.server ───────────────────────────────────────────────────────────
 
-vi.mock('@remix-run/cloudflare', () => ({
+vi.mock('react-router', () => ({
   createCookieSessionStorage: vi.fn(opts => ({ kind: 'storage', opts })),
 }));
 

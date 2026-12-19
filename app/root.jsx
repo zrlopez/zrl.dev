@@ -9,8 +9,7 @@ import {
   useNavigation,
   useRouteLoaderData,
   useRouteError,
-} from '@remix-run/react';
-import { json } from '@remix-run/cloudflare';
+} from 'react-router';
 import { ThemeProvider, themeStyles } from '~/components/theme-provider';
 import GothamBook from '~/assets/fonts/gotham-book.woff2';
 import GothamMedium from '~/assets/fonts/gotham-medium.woff2';
@@ -74,7 +73,7 @@ export const loader = async ({ request, context }) => {
     headers.set('Set-Cookie', await commitSession(session));
   }
 
-  return json(
+  return Response.json(
     { canonicalUrl, theme, nonce },
     { headers }
   );

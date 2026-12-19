@@ -1,20 +1,18 @@
-import { RemixServer } from '@remix-run/react';
-import { handleRequest as vercelHandleRequest } from '@vercel/remix';
+import { handleRequest as vercelHandleRequest } from '@vercel/react-router/entry.server';
 
-/**
- * Vercel production entry. Default for local/Vercel builds.
- */
 export default function handleRequest(
   request,
   responseStatusCode,
   responseHeaders,
-  remixContext
+  routerContext,
+  loadContext
 ) {
-  const remixServer = <RemixServer context={remixContext} url={request.url} />;
   return vercelHandleRequest(
     request,
     responseStatusCode,
     responseHeaders,
-    remixServer
+    routerContext,
+    loadContext,
+    { nonce: routerContext.staticHandlerContext.loaderData.root?.nonce }
   );
 }
