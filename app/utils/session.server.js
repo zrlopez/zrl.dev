@@ -1,4 +1,4 @@
-import { createCookieSessionStorage } from '@remix-run/cloudflare';
+import { createCookieSessionStorage } from 'react-router';
 
 export function getSessionSecret(context) {
   return (

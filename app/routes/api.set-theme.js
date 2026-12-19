@@ -1,4 +1,3 @@
-import { json } from '@remix-run/cloudflare';
 import { getSessionSecret, getSessionStorage } from '~/utils/session.server';
 
 export async function action({ request, context }) {
@@ -7,7 +6,7 @@ export async function action({ request, context }) {
   const sessionStorage = getSessionStorage(getSessionSecret(context));
 
   if (!sessionStorage) {
-    return json({ status: 'success', persisted: false });
+    return Response.json({ status: 'success', persisted: false });
   }
 
   const { getSession, commitSession } = sessionStorage;
@@ -15,7 +14,7 @@ export async function action({ request, context }) {
   const session = await getSession(request.headers.get('Cookie'));
   session.set('theme', theme);
 
-  return json(
+  return Response.json(
     { status: 'success' },
     {
       headers: {

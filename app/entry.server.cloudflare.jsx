@@ -1,4 +1,4 @@
-import { RemixServer } from '@remix-run/react';
+import { ServerRouter } from 'react-router';
 import { isbot } from 'isbot';
 import { renderToReadableStream } from 'react-dom/server';
 
@@ -10,15 +10,17 @@ export default async function handleRequest(
   request,
   responseStatusCode,
   responseHeaders,
-  remixContext,
-  // loadContext unused but part of Remix signature
+  routerContext,
+  // loadContext unused but part of React Router signature
   // eslint-disable-next-line no-unused-vars
   loadContext
 ) {
+  const nonce = routerContext.staticHandlerContext.loaderData.root?.nonce;
   const body = await renderToReadableStream(
-    <RemixServer context={remixContext} url={request.url} />,
+    <ServerRouter context={routerContext} url={request.url} nonce={nonce} />,
     {
       signal: request.signal,
+      nonce,
       onError(error) {
         console.error(error);
         responseStatusCode = 500;
